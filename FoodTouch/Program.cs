@@ -1,5 +1,6 @@
 //Para trabajar con las cookies
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.Net.Http.Headers;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -55,6 +56,23 @@ app.UseStaticFiles();
 
 
 
+//PWA
+// En Program.cs (ASP.NET Core 6+)
+app.UseStaticFiles();
+
+// Opcionalmente, configura headers para mejor caché
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = ctx =>
+    {
+        const int durationInSeconds = 60 * 60 * 24 * 30; // 30 días
+        ctx.Context.Response.Headers[HeaderNames.CacheControl] =
+            "public,max-age=" + durationInSeconds;
+    }
+});
+
+
+
 
 
 
@@ -71,6 +89,6 @@ app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=NewHome}/{action=Index}/{id?}");
 
 app.Run();

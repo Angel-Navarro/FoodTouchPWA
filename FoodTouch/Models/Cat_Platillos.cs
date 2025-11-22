@@ -16,6 +16,61 @@ namespace FoodTouch.Models
 
         #region Select
 
+        public static Cat_Platillos ObtenerPorId(int id)
+        {
+            SqlConnection conn = new SqlConnection(Globales.GlobalVariables.conexion_db);
+
+            try
+            {
+                string query = $@"SELECT ID, nombre, descripcion, precioG, precioCH, 
+                                 idCategoria, estatus, imagen
+                          FROM TBL_CAT_PLATILLOS
+                          WHERE ID = {id}";
+
+                conn.Open();
+                SqlCommand cmd = new SqlCommand(query, conn);
+                SqlDataReader dr = cmd.ExecuteReader();
+
+                if (dr.HasRows)
+                {
+                    dr.Read();
+
+                    Cat_Platillos plato = new Cat_Platillos
+                    {
+                        ID = dr.GetInt32(0),
+                        nombre = dr.GetString(1),
+                        descripcion = dr.GetString(2),
+                        precioG = dr.GetString(3),
+                        precioCH = dr.GetString(4),
+                        idCategoria = dr.GetString(5),
+                        estatus = dr.GetString(6),
+                        imagen = dr["imagen"] as byte[]
+                    };
+
+                    // ----------- Convertir imagen a Base64 -----------
+                    if (plato.imagen != null && plato.imagen.Length > 0)
+                    {
+                        string mime = "image/jpeg"; // Cambia según tu tipo real
+                        plato.imagenBase64 = $"data:{mime};base64,{Convert.ToBase64String(plato.imagen)}";
+                    }
+
+                    dr.Close();
+                    conn.Close();
+                    return plato;
+                }
+
+                dr.Close();
+                conn.Close();
+                return null;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.ToString());
+                return null;
+            }
+        }
+
+
         public static int ObtenerUltimoIdMasUno()
         {
             SqlConnection conn = new SqlConnection(Globales.GlobalVariables.conexion_db);

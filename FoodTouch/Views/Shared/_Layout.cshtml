@@ -1,19 +1,42 @@
 ﻿@using Microsoft.AspNetCore.Identity;
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- PARA PERFORMANCE: Meta description para SEO -->
+    <meta name="description" content="FoodTouch - Sistema de gestión de restaurante">
+
     <title>@ViewData["Title"] - FoodTouch</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <!-- PARA PERFORMANCE: Preconnect a dominios externos para acelerar carga de recursos -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://kit.fontawesome.com" crossorigin>
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+    <link rel="dns-prefetch" href="https://kit.fontawesome.com">
+
+    <!-- PARA PERFORMANCE: Bootstrap con preload para no bloquear el render -->
+    <link rel="preload" href="~/lib/bootstrap/dist/css/bootstrap.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" /></noscript>
+
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/FoodTouch.styles.css" asp-append-version="true" />
-    
+
     <!--Iconos-->
-    <script src="https://kit.fontawesome.com/2fd73349bb.js" crossorigin="anonymous"></script>
+    <!-- PARA PERFORMANCE: FontAwesome con defer para no bloquear -->
+@*     <script src="https://kit.fontawesome.com/2fd73349bb.js" crossorigin="anonymous" defer></script>
+ *@
+    <!-- USA ESTO EN SU LUGAR: -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+          integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+          crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+
     <!--Axios-->
-    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <!-- PARA PERFORMANCE: Axios con defer -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js" defer></script>
 
     <!--Globales-->
     <link rel="stylesheet" href="../css/Globales.css">
@@ -21,10 +44,63 @@
     <!--Declarar variables globales que necesita JS-->
     <script>
         //const urlServer = "https://@Globales.GlobalVariables.server";
-
-
         const urlServer = "@Globales.GlobalVariables.server";
     </script>
+
+    <!--PWA-->
+    <!-- Meta tags para PWA -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#007bff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="FoodTouch">
+
+    <!-- Link al manifest -->
+    <link rel="manifest" href="~/manifest.json">
+
+    <!-- Iconos para iOS -->
+    <link rel="apple-touch-icon" href="~/images/icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="~/images/icon-180x180.png">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="~/images/icon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="~/images/icon-16x16.png">
+
+    <!--Seguridad-->
+ 
+
+    <!-- PARA BEST PRACTICES: Headers de seguridad adicionales -->
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="X-Frame-Options" content="SAMEORIGIN">
+    <meta http-equiv="X-XSS-Protection" content="1; mode=block">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+
+    <!-- ===== CSS CRÍTICO INLINE (mejora First Contentful Paint) ===== -->
+    <style>
+        /* Estilos críticos que se necesitan INMEDIATAMENTE */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+        }
+        /* Spinner de carga mientras carga Bootstrap */
+        .page-loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        /* Prevenir CLS del navbar */
+        header nav {
+            min-height: 56px;
+        }
+    </style>
+
 
 </head>
 <body class="d-flex flex-column min-vh-100">
@@ -40,6 +116,11 @@
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
+
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="NewHome" asp-action="Ubicacion">Home</a>
+                        </li>
+
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Menú</a>
                         </li>
@@ -48,7 +129,7 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Ubicacion">Ubicación</a>
                         </li>
 
-                        @if(User.IsInRole("Administrador") || User.IsInRole("Supervisor"))
+                        @if (User.IsInRole("Administrador") || User.IsInRole("Supervisor"))
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-area="" asp-controller="CatPlatillos" asp-action="Index">Configuracion de platillos</a>
@@ -81,13 +162,14 @@
                                 <a class="nav-link text-dark" asp-area="" asp-controller="Acceso" asp-action="Salir"><i class="fa-solid fa-right-to-bracket"></i></a>
                             </li>
                         }
-                        else{
+                        else
+                        {
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-area="" asp-controller="Acceso" asp-action="Index"><i class="fa-solid fa-user"></i></a>
                             </li>
                         }
 
-@*                         <li class="nav-item">
+                        @*                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li> *@
                     </ul>
@@ -96,21 +178,66 @@
         </nav>
     </header>
 
-@*     <div class="container">
+    @*     <div class="container">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
     </div> *@
 
     <!-- CONTENIDO PRINCIPAL -->
-    <main class="flex-fill pt-5 pb-5">
+    <main class="flex-fill pt-5 pb-5" role="main">
         <div class="container pt-3 pb-4">
             @RenderBody()
+
+            <!-- Script para registrar el Service Worker - Agregar antes del cierre de </body> -->
+            <script>
+                if ('serviceWorker' in navigator) {
+                  window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('/sw.js')
+                      .then((registration) => {
+                        console.log('Service Worker registrado con éxito:', registration.scope);
+                      })
+                      .catch((error) => {
+                        console.log('Error al registrar el Service Worker:', error);
+                      });
+                  });
+                }
+
+                // Código para el botón de instalación PWA
+                let deferredPrompt;
+                const installButton = document.getElementById('installButton');
+
+                window.addEventListener('beforeinstallprompt', (e) => {
+                  e.preventDefault();
+                  deferredPrompt = e;
+
+                  // Muestra el botón de instalación si existe
+                  if (installButton) {
+                    installButton.style.display = 'block';
+
+                    installButton.addEventListener('click', () => {
+                      installButton.style.display = 'none';
+                      deferredPrompt.prompt();
+                      deferredPrompt.userChoice.then((choiceResult) => {
+                        if (choiceResult.outcome === 'accepted') {
+                          console.log('Usuario aceptó la instalación');
+                        }
+                        deferredPrompt = null;
+                      });
+                    });
+                  }
+                });
+
+                window.addEventListener('appinstalled', () => {
+                  console.log('PWA instalada correctamente');
+                });
+            </script>
+
         </div>
     </main>
 
 
-@*     <footer class="border-top footer text-muted">
+    @*     <footer class="border-top footer text-muted">
         <div class="container">
             &copy; 2025 - FoodTouch - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
             <small>Versión de la aplicación: @ViewBag.AppVersion</small>
@@ -130,10 +257,32 @@
         </div>
     </footer>
 
+    <!-- PARA PERFORMANCE: Botón de instalación PWA -->
+    <button id="installButton"
+            style="display: none;
+                   position: fixed;
+                   bottom: 20px;
+                   right: 20px;
+                   background: #007bff;
+                   color: white;
+                   border: none;
+                   padding: 12px 24px;
+                   border-radius: 50px;
+                   cursor: pointer;
+                   box-shadow: 0 4px 12px rgba(0,123,255,0.4);
+                   z-index: 1000;
+                   font-size: 15px;
+                   font-weight: 500;
+                   transition: all 0.3s ease;"
+            aria-label="Instalar aplicación">
+        📲 Instalar App
+    </button>
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+    <!-- PARA PERFORMANCE: Scripts con defer para no bloquear el render -->
+    <script src="~/lib/jquery/dist/jquery.min.js" defer></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
