@@ -82,3 +82,47 @@ self.addEventListener('fetch', (event) => {
         );
     }
 });
+
+
+
+//Push Noti________________________________________
+// Escuchar eventos de push
+self.addEventListener('push', (event) => {
+    const data = event.data ? event.data.json() : {};
+
+    const options = {
+        body: data.body || 'Nueva comanda guardada',
+        icon: '/images/logo.png',
+        badge: '/images/badge.png',
+        vibrate: [200, 100, 200],
+        data: {
+            dateOfArrival: Date.now(),
+            primaryKey: data.primaryKey || 1
+        },
+        actions: [
+            {
+                action: 'view',
+                title: 'Ver comanda'
+            },
+            {
+                action: 'close',
+                title: 'Cerrar'
+            }
+        ]
+    };
+
+    event.waitUntil(
+        self.registration.showNotification(data.title || 'Nueva Comanda', options)
+    );
+});
+
+// Manejar clicks en las notificaciones
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+
+    if (event.action === 'view') {
+        event.waitUntil(
+            clients.openWindow('/')
+        );
+    }
+});

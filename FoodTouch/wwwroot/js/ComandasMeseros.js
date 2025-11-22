@@ -327,27 +327,21 @@ function guardarNuevaComanda() {
         return;
     }
 
-    // Obtener datos del formulario
     const mesaSelect = document.querySelector('#comandaAgregar select');
     const mesaSeleccionada = mesaSelect ? mesaSelect.value : '';
 
-    // Validar que se haya seleccionado una mesa
     if (!mesaSeleccionada) {
         alert('Por favor seleccione una mesa');
         return;
     }
 
-    // Crear FormData con todos los datos de la comanda
     const formData = new FormData();
-
-    // Datos básicos de la comanda
     formData.append("mesa", mesaSeleccionada);
-    formData.append("mesero", "Mesero Actual"); // Deberías obtener esto del usuario logueado
+    formData.append("mesero", "Mesero Actual");
     formData.append("total", totalComandaTemporal.toFixed(2));
     formData.append("fecha", new Date().toISOString());
     formData.append("cantidadPlatillos", platillosTemporales.length);
 
-    // Agregar cada platillo como datos individuales
     platillosTemporales.forEach((platillo, index) => {
         formData.append(`platillo_${index}_id`, platillo.id);
         formData.append(`platillo_${index}_nombre`, platillo.nombre);
@@ -359,21 +353,6 @@ function guardarNuevaComanda() {
         formData.append(`platillo_${index}_estado`, platillo.estado || 'pending');
     });
 
-    // Alternativa: Enviar los platillos como JSON string
-    // formData.append("platillosJson", JSON.stringify(platillosTemporales));
-
-    console.log('Enviando comanda con los siguientes datos:');
-    console.log('Mesa:', mesaSeleccionada);
-    console.log('Total:', totalComandaTemporal);
-    console.log('Platillos:', platillosTemporales);
-
-    //// Mostrar indicador de carga
-    //const btnGuardar = document.querySelector('button[onclick="guardarNuevaComanda()"]');
-    //const textoOriginal = btnGuardar.textContent;
-    //btnGuardar.textContent = 'Guardando...';
-    //btnGuardar.disabled = true;
-
-    // Mostrar indicador de carga
     const btnGuardar = document.querySelector('button[onclick="guardarNuevaComanda()"]');
     let textoOriginal = '';
 
@@ -383,17 +362,15 @@ function guardarNuevaComanda() {
         btnGuardar.disabled = true;
     }
 
-    // Enviar datos al servidor
     axios.post(urlServer + 'ComandasMeseros/AgregarNuevaComanda', formData)
         .then(respuesta => {
             if (respuesta.data === 'OK') {
                 alert('Comanda guardada correctamente');
+
+                //ENVIAR NOTIFICACIÓN
+                enviarNotificacionComanda(mesaSeleccionada, platillosTemporales.length, totalComandaTemporal);
+
                 ocultarComandaAgregar();
-
-                // Opcional: recargar la lista de comandas o agregar la nueva comanda al DOM
-                // location.reload(); // Recargar página completa
-                // o mejor: agregarComandaAlDOM(comandaData); // Función personalizada
-
             } else {
                 alert('Error al guardar la comanda: ' + respuesta.data);
             }
@@ -403,11 +380,6 @@ function guardarNuevaComanda() {
             alert('Error en la solicitud al servidor');
         })
         .finally(() => {
-            //// Restaurar botón
-            //btnGuardar.textContent = textoOriginal;
-            //btnGuardar.disabled = false;
-
-            // Restaurar botón solo si existe
             if (btnGuardar) {
                 btnGuardar.textContent = textoOriginal;
                 btnGuardar.disabled = false;
@@ -1013,4 +985,70 @@ function ocultarIndicadorCarga() {
 
 
 
+
+
+
+//Para PWA ----------
+
+// =====================================================
+// FUNCIÓN PARA ENVIAR NOTIFICACIONES
+// =====================================================
+
+/**
+ * Solicita permiso y envía notificación de nueva comanda
+ */
+async function enviarNotificacionComanda(mesa, cantidadPlatillos, total) {
+    // Verificar si el navegador soporta notificaciones
+    if (!('Notification' in window)) {
+        console.log('Este navegador no soporta notificaciones');
+        return;
+    }
+
+    // Solicitar permiso si no se ha hecho antes
+    if (Notification.permission === 'default') {
+        await Notification.requestPermission();
+    }
+
+    // Si el usuario dio permiso, mostrar notificación
+    if (Notification.permission === 'granted') {
+        if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+            // Notificación a través del Service Worker (más confiable)
+            navigator.serviceWorker.ready.then((registration) => {
+                registration.showNotification('✅ Comanda Guardada', {
+                    body: `Mesa ${mesa} • ${cantidadPlatillos} platillos • Total: $${total.toFixed(2)}`,
+                    icon: '/images/logo.png',
+                    badge: '/images/logo.png',
+                    vibrate: [200, 100, 200],
+                    tag: 'nueva-comanda',
+                    requireInteraction: false,
+                    data: {
+                        mesa: mesa,
+                        total: total,
+                        timestamp: Date.now()
+                    }
+                });
+            });
+        } else {
+            // Fallback: Notificación básica del navegador
+            new Notification('✅ Comanda Guardada', {
+                body: `Mesa ${mesa} • ${cantidadPlatillos} platillos • Total: $${total.toFixed(2)}`,
+                icon: '/images/logo.png',
+                vibrate: [200, 100, 200]
+            });
+        }
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    // Solicitar permiso para notificaciones al cargar
+    if ('Notification' in window && Notification.permission === 'default') {
+        setTimeout(() => {
+            Notification.requestPermission().then(permission => {
+                if (permission === 'granted') {
+                    console.log('Permiso de notificaciones concedido');
+                }
+            });
+        }, 2000); // Esperar 2 segundos después de cargar
+    }
+});
 

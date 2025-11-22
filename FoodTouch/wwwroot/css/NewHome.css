@@ -1,0 +1,157 @@
+﻿/* Variables y configuración general */
+body {
+    background-color: #ffffff;
+    color: #1a1a1a;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Encabezado */
+.header-section {
+    padding: 3rem 0 2rem;
+}
+
+.main-title {
+    font-size: 2.5rem;
+    color: #000000;
+    letter-spacing: -0.5px;
+    margin-bottom: 0.5rem;
+}
+
+.subtitle {
+    color: #666666;
+    font-size: 1.1rem;
+    font-weight: 300;
+}
+
+/* Secciones de contenido */
+.content-section {
+    padding: 1.5rem 0;
+}
+
+.section-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: #000000;
+    margin-bottom: 1rem;
+    letter-spacing: -0.3px;
+}
+
+.section-text {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #333333;
+}
+
+/* Lista de valores */
+.values-list {
+    list-style: none;
+    padding-left: 0;
+}
+
+    .values-list li {
+        font-size: 1.05rem;
+        line-height: 1.8;
+        color: #333333;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+        .values-list li:last-child {
+            border-bottom: none;
+        }
+
+    .values-list strong {
+        color: #000000;
+        font-weight: 600;
+    }
+
+/* Divisor */
+.divider {
+    height: 1px;
+    background-color: #e0e0e0;
+    margin: 3rem 0;
+}
+
+/* Tarjetas de platillos */
+.meal-card {
+    background: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+    .meal-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+        border-color: #d0d0d0;
+    }
+
+.meal-image-wrapper {
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background-color: #f8f8f8;
+}
+
+.meal-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.meal-card:hover .meal-image {
+    transform: scale(1.05);
+}
+
+.meal-info {
+    padding: 1.25rem;
+}
+
+.meal-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin: 0;
+    line-height: 1.4;
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+    .main-title {
+        font-size: 2rem;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+    }
+
+    .section-text,
+    .values-list li {
+        font-size: 1rem;
+    }
+}
+
+/* Mejoras visuales adicionales */
+.container {
+    max-width: 1200px;
+}
+
+/* Animación de entrada */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.meal-card {
+    animation: fadeIn 0.5s ease forwards;
+}
